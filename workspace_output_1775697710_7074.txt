@@ -1,0 +1,16 @@
+/workspace/tribuna/index.html
+/workspace/tribuna/js/api.js
+/workspace/tribuna/js/app.js
+/workspace/tribuna/js/balance.js
+/workspace/tribuna/js/betting.js
+/workspace/tribuna/js/ui.js
+/workspace/tribuna/styles/main.css
+---
+  1608 /workspace/tribuna/index.html
+  2025 /workspace/tribuna/styles/main.css
+   375 /workspace/tribuna/js/api.js
+   474 /workspace/tribuna/js/app.js
+   239 /workspace/tribuna/js/balance.js
+   282 /workspace/tribuna/js/betting.js
+   669 /workspace/tribuna/js/ui.js
+  5672 total

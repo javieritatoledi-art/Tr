@@ -1,0 +1,16 @@
+127.0.0.1 - - [09/Apr/2026 01:21:54] "GET /?password=63a597bf-792e-42c5-97d5-ec820bf2c6af HTTP/1.1" 200 -
+172.29.0.1 - - [09/Apr/2026 01:21:55] "GET /?_gl=1*1bofiut*_gcl_au*MTMxOTQwMzU0MS4xNzc1Njk2ODU5*_ga*MTc2MzQ3NzY4NC4xNzc1Njk2Nzg1*_ga_8NW18Q4WF2*czE3NzU2OTY4NTkkbzEkZzEkdDE3NzU2OTY5MDIkajE3JGwwJGgxMTAyMzkwNzI2&password=63a597bf-792e-42c5-97d5-ec820bf2c6af HTTP/1.1" 200 -
+127.0.0.1 - - [09/Apr/2026 01:22:13] "GET /?password=63a597bf-792e-42c5-97d5-ec820bf2c6af HTTP/1.1" 200 -
+172.29.0.1 - - [09/Apr/2026 01:22:14] "GET /?_gl=1*1orhw11*_gcl_au*MTMxOTQwMzU0MS4xNzc1Njk2ODU5*_ga*MTc2MzQ3NzY4NC4xNzc1Njk2Nzg1*_ga_8NW18Q4WF2*czE3NzU2OTY4NTkkbzEkZzEkdDE3NzU2OTY5MDIkajE3JGwwJGgxMTAyMzkwNzI2&password=63a597bf-792e-42c5-97d5-ec820bf2c6af HTTP/1.1" 200 -
+172.29.0.1 - - [09/Apr/2026 01:22:15] "GET /styles/main.css HTTP/1.1" 200 -
+172.29.0.1 - - [09/Apr/2026 01:22:16] "GET /js/api.js HTTP/1.1" 200 -
+172.29.0.1 - - [09/Apr/2026 01:22:17] "GET /js/betting.js HTTP/1.1" 200 -
+172.29.0.1 - - [09/Apr/2026 01:22:20] "GET /js/balance.js HTTP/1.1" 200 -
+172.29.0.1 - - [09/Apr/2026 01:22:20] "GET /js/app.js HTTP/1.1" 200 -
+172.29.0.1 - - [09/Apr/2026 01:22:21] "GET /js/ui.js HTTP/1.1" 200 -
+172.29.0.1 - - [09/Apr/2026 01:22:22] code 404, message File not found
+172.29.0.1 - - [09/Apr/2026 01:22:22] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [09/Apr/2026 01:24:43] "GET /?password=63a597bf-792e-42c5-97d5-ec820bf2c6af HTTP/1.1" 200 -
+172.29.0.1 - - [09/Apr/2026 01:24:43] "GET /?hideControls=true&password=63a597bf-792e-42c5-97d5-ec820bf2c6af HTTP/1.1" 200 -
+127.0.0.1 - - [09/Apr/2026 01:24:45] "GET /?password=63a597bf-792e-42c5-97d5-ec820bf2c6af HTTP/1.1" 200 -
+172.29.0.1 - - [09/Apr/2026 01:24:46] "GET /?_gl=1*fq5k91*_gcl_au*MTMxOTQwMzU0MS4xNzc1Njk2ODU5*_ga*MTc2MzQ3NzY4NC4xNzc1Njk2Nzg1*_ga_8NW18Q4WF2*czE3NzU2OTY4NTkkbzEkZzEkdDE3NzU2OTY5MDIkajE3JGwwJGgxMTAyMzkwNzI2&password=63a597bf-792e-42c5-97d5-ec820bf2c6af HTTP/1.1" 200 -

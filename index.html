@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TRIBUNA - Casa de apuestas deportivas premium. Apuesta en tiempo real con las mejores cuotas." />
+  <title>TRIBUNA | Casa de Apuestas Deportivas</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles/main.css" />
+
+  <style>
+    /* Extra inline styles */
+    .deposit-methods { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+    .deposit-method {
+      flex:1; min-width:120px; padding:14px 10px;
+      background:rgba(0,0,0,0.3); border:1px solid var(--border);
+      border-radius:var(--radius-sm); text-align:center;
+      cursor:pointer; transition:var(--transition);
+    }
+    .deposit-method:hover { border-color:var(--neon); background:rgba(0,255,136,0.07); }
+    .deposit-method i { font-size:1.5rem; color:var(--neon); display:block; margin-bottom:6px; }
+    .deposit-method span { font-size:0.78rem; color:var(--text-muted); }
+
+    .user-info-bar {
+      background:rgba(0,255,136,0.06); border:1px solid var(--border);
+      border-radius:var(--radius-sm); padding:8px 16px;
+      display:none; align-items:center; gap:10px;
+      font-size:0.82rem;
+    }
+    .user-info-bar.show { display:flex; }
+    .user-info-bar .username { font-weight:700; color:var(--neon); }
+
+    #refresh-indicator {
+      position:fixed; bottom:80px; left:50%; transform:translateX(-50%);
+      background:rgba(0,255,136,0.15); border:1px solid var(--neon);
+      border-radius:20px; padding:6px 16px;
+      font-size:0.78rem; color:var(--neon);
+      display:flex; align-items:center; gap:6px;
+      opacity:0; transition:opacity 0.5s ease;
+      z-index:500; pointer-events:none;
+    }
+
+    .live-badge {
+      display:inline-flex; align-items:center; gap:6px;
+      background:rgba(255,68,68,0.15); border:1px solid rgba(255,68,68,0.35);
+      border-radius:20px; padding:4px 12px;
+      font-size:0.75rem; font-weight:700; color:var(--red);
+      text-transform:uppercase; letter-spacing:1px;
+    }
+    .live-badge::before {
+      content:''; width:6px; height:6px; background:var(--red);
+      border-radius:50%; animation:liveBlink 1s infinite;
+    }
+
+    .page-hero {
+      background:linear-gradient(135deg, var(--primary) 0%, var(--bg-dark) 100%);
+      border-radius:var(--radius-lg); padding:40px 32px;
+      margin-bottom:28px; position:relative; overflow:hidden;
+      border:1px solid var(--border);
+    }
+    .page-hero::after {
+      content:''; position:absolute; right:-40px; top:-40px;
+      width:200px; height:200px; background:radial-gradient(circle, var(--neon-glow) 0%, transparent 70%);
+      pointer-events:none;
+    }
+
+    .casino-slots-bg { background:linear-gradient(135deg,#1a0a0a,#2a1010); }
+    .casino-roulette-bg { background:linear-gradient(135deg,#0a0a1a,#10102a); }
+    .casino-blackjack-bg { background:linear-gradient(135deg,#0a1a0a,#102a10); }
+
+    .coming-soon-overlay {
+      position:absolute; inset:0; background:rgba(0,0,0,0.7);
+      display:flex; align-items:center; justify-content:center;
+      border-radius:inherit;
+    }
+    .coming-soon-tag {
+      background:rgba(255,215,0,0.15); border:1px solid rgba(255,215,0,0.4);
+      color:var(--yellow); padding:6px 16px; border-radius:20px;
+      font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:1px;
+    }
+
+    .promo-gradient-1 { background:linear-gradient(135deg,#0d3322,#1a5c3a); }
+    .promo-gradient-2 { background:linear-gradient(135deg,#1a2a0d,#3a5c1a); }
+    .promo-gradient-3 { background:linear-gradient(135deg,#2a0d1a,#5c1a3a); }
+    .promo-gradient-4 { background:linear-gradient(135deg,#0d1a2a,#1a3a5c); }
+
+    .tag-green { background:rgba(0,255,136,0.12); color:var(--neon); border:1px solid rgba(0,255,136,0.25); }
+    .tag-yellow { background:rgba(255,215,0,0.12); color:var(--yellow); border:1px solid rgba(255,215,0,0.25); }
+    .tag-red { background:rgba(255,68,68,0.12); color:#ff8888; border:1px solid rgba(255,68,68,0.25); }
+    .tag-blue { background:rgba(68,136,255,0.12); color:#88aaff; border:1px solid rgba(68,136,255,0.25); }
+
+    .contact-icon-green { background:rgba(0,255,136,0.1); color:var(--neon); border:1px solid rgba(0,255,136,0.2); }
+    .contact-icon-blue { background:rgba(68,136,255,0.1); color:#88aaff; border:1px solid rgba(68,136,255,0.2); }
+    .contact-icon-red { background:rgba(255,68,68,0.1); color:#ff8888; border:1px solid rgba(255,68,68,0.2); }
+    .contact-icon-yellow { background:rgba(255,215,0,0.1); color:var(--yellow); border:1px solid rgba(255,215,0,0.2); }
+
+    .admin-stats {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+      gap:16px; margin-bottom:24px;
+    }
+    .admin-stat-card {
+      background:var(--bg-card); border:1px solid var(--border);
+      border-radius:var(--radius); padding:20px;
+    }
+    .admin-stat-label { font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:8px; }
+    .admin-stat-value { font-size:1.8rem; font-weight:800; font-family:'Oswald',sans-serif; }
+
+    .whatsapp-float {
+      position:fixed; bottom:24px; left:24px; z-index:800;
+      background:#25D366; border-radius:50%; width:52px; height:52px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.6rem; color:white; cursor:pointer;
+      box-shadow:0 4px 20px rgba(37,211,102,0.4);
+      transition:var(--transition); text-decoration:none;
+    }
+    .whatsapp-float:hover { transform:scale(1.1); box-shadow:0 6px 28px rgba(37,211,102,0.6); }
+
+    @media(max-width:900px) {
+      #main-content { padding-bottom:80px; }
+      .contact-grid { grid-template-columns:1fr; }
+    }
+  </style>
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+
+<!-- ============================================
+     APP LOADER
+     ============================================ -->
+<div id="app-loader">
+  <img src="https://cdn.phototourl.com/member/2026-04-08-0e995c3b-7670-4baf-a871-929904d2f35d.png"
+       alt="TRIBUNA" class="loader-logo" onerror="this.style.display='none'"/>
+  <div style="font-family:'Oswald',sans-serif;font-size:2rem;font-weight:700;color:#00FF88;
+              text-shadow:0 0 20px rgba(0,255,136,0.5);margin-bottom:28px;display:none"
+       id="loader-text-fallback">TRIBUNA</div>
+  <div class="loader-bar">
+    <div class="loader-bar-fill"></div>
+  </div>
+  <div class="loader-text">Cargando partidos...</div>
+</div>
+
+<!-- ============================================
+     HEADER
+     ============================================ -->
+<header id="main-header">
+  <div class="header-inner">
+
+    <!-- Logo -->
+    <div class="header-logo">
+      <a data-page="home" style="cursor:pointer">
+        <img src="https://cdn.phototourl.com/member/2026-04-08-0e995c3b-7670-4baf-a871-929904d2f35d.png"
+             alt="TRIBUNA"
+             onerror="this.outerHTML='<span style=\'font-family:Oswald,sans-serif;font-size:1.6rem;font-weight:700;color:#00FF88;text-shadow:0 0 15px rgba(0,255,136,0.5)\'>TRIBUNA</span>'" />
+      </a>
+    </div>
+
+    <!-- Desktop Nav -->
+    <nav class="header-nav">
+      <a class="nav-link active" data-page="home">Inicio</a>
+      <a class="nav-link" data-page="sports">Deportes</a>
+      <a class="nav-link live" data-page="live">En Vivo</a>
+      <a class="nav-link" data-page="results">Resultados</a>
+      <a class="nav-link" data-page="casino">Casino</a>
+      <a class="nav-link" data-page="promotions">Promociones</a>
+      <a class="nav-link" data-page="contact">Contacto</a>
+      <a class="nav-link" data-page="history" id="nav-history" style="display:none">Mis Apuestas</a>
+      <a class="nav-link" data-page="admin" id="nav-admin" style="display:none;color:var(--yellow)">
+        <i class="fas fa-shield-alt"></i> Admin
+      </a>
+    </nav>
+
+    <!-- Actions -->
+    <div class="header-actions">
+      <!-- Balance -->
+      <div class="balance-display" id="header-balance">
+        <i class="fas fa-wallet"></i>
+        <span id="balance-amount">Bs 0.00</span>
+      </div>
+
+      <!-- Username -->
+      <div class="user-info-bar" id="user-info-bar" style="display:none">
+        <i class="fas fa-user-circle" style="color:var(--neon)"></i>
+        <span class="username" id="header-username"></span>
+      </div>
+
+      <!-- Ticket Button -->
+      <button class="btn-ticket" id="btn-ticket-toggle" title="Ver ticket">
+        <i class="fas fa-ticket-alt"></i>
+        <span class="d-none d-md-inline">Ticket</span>
+        <span class="ticket-count" id="ticket-count">0</span>
+      </button>
+
+      <!-- Auth -->
+      <button class="btn-login" id="btn-header-login">Entrar</button>
+      <button class="btn-register" id="btn-header-register">Registrarse</button>
+      <button class="btn-logout" id="btn-header-logout" style="display:none">
+        <i class="fas fa-sign-out-alt"></i> Salir
+      </button>
+    </div>
+
+    <!-- Hamburger -->
+    <button class="hamburger" id="hamburger" aria-label="Menú">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" id="mobile-nav">
+  <a class="nav-link" data-page="home"><i class="fas fa-home"></i> Inicio</a>
+  <a class="nav-link" data-page="sports"><i class="fas fa-futbol"></i> Deportes</a>
+  <a class="nav-link live" data-page="live"><i class="fas fa-circle"></i> En Vivo</a>
+  <a class="nav-link" data-page="results"><i class="fas fa-flag-checkered"></i> Resultados</a>
+  <a class="nav-link" data-page="casino"><i class="fas fa-dice"></i> Casino</a>
+  <a class="nav-link" data-page="promotions"><i class="fas fa-gift"></i> Promociones</a>
+  <a class="nav-link" data-page="contact"><i class="fas fa-envelope"></i> Contacto</a>
+  <a class="nav-link" data-page="history"><i class="fas fa-history"></i> Mis Apuestas</a>
+</div>
+
+<!-- ============================================
+     PAGE: HOME
+     ============================================ -->
+<div class="page active" id="page-home">
+
+  <!-- Hero Slider -->
+  <section id="hero-slider">
+    <!-- Slide 1 -->
+    <div class="slide active">
+      <img src="https://cdn.phototourl.com/member/2026-04-08-5aae79df-e317-4d1e-8b25-e3d52c7a12a7.jpg"
+           alt="TRIBUNA" class="slide-img" loading="eager" />
+      <div class="slide-overlay"></div>
+      <div class="slide-content">
+        <span class="slide-badge"><i class="fas fa-bolt"></i> Apuestas en Vivo</span>
+        <h1 class="slide-title">El Deporte es <span class="neon">Emoción</span></h1>
+        <p class="slide-subtitle">Las mejores cuotas en fútbol, basketball, tenis y más deportes en tiempo real</p>
+        <div class="slide-cta">
+          <button class="btn-cta-primary" id="btn-hero-register">Registrarse Gratis</button>
+          <button class="btn-cta-secondary" data-page="live">Ver En Vivo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="slide">
+      <img src="https://cdn.phototourl.com/member/2026-04-08-505c2a1d-40ff-4f4a-a259-2810b92efe0f.jpg"
+           alt="TRIBUNA" class="slide-img" loading="lazy" />
+      <div class="slide-overlay"></div>
+      <div class="slide-content">
+        <span class="slide-badge"><i class="fas fa-gift"></i> Bono Bienvenida</span>
+        <h1 class="slide-title">Bono de <span class="neon">Bs 500</span></h1>
+        <p class="slide-subtitle">Regístrate hoy y recibe tu bono de bienvenida para empezar a ganar desde el primer día</p>
+        <div class="slide-cta">
+          <button class="btn-cta-primary" id="btn-hero-register2">Reclamar Bono</button>
+          <button class="btn-cta-secondary" data-page="promotions">Ver Promociones</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="slide">
+      <img src="https://cdn.phototourl.com/member/2026-04-08-18880d8d-b00f-4a8d-84ff-271a76e2aba6.jpg"
+           alt="TRIBUNA" class="slide-img" loading="lazy" />
+      <div class="slide-overlay"></div>
+      <div class="slide-content">
+        <span class="slide-badge"><i class="fas fa-trophy"></i> Champions League</span>
+        <h1 class="slide-title">Apuesta en <span class="neon">Tiempo Real</span></h1>
+        <p class="slide-subtitle">Más de 20 mercados por partido. Cuotas dinámicas actualizadas cada minuto</p>
+        <div class="slide-cta">
+          <button class="btn-cta-primary" data-page="home">Apostar Ahora</button>
+          <button class="btn-cta-secondary" data-page="sports">Ver Deportes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4 -->
+    <div class="slide">
+      <img src="https://cdn.phototourl.com/member/2026-04-08-916dd261-940d-4f03-a5c1-de5a6cb1c3d7.jpg"
+           alt="TRIBUNA" class="slide-img" loading="lazy" />
+      <div class="slide-overlay"></div>
+      <div class="slide-content">
+        <span class="slide-badge"><i class="fas fa-dice"></i> Casino Live</span>
+        <h1 class="slide-title">Casino <span class="neon">Premium</span></h1>
+        <p class="slide-subtitle">Ruleta, Blackjack y Slots con croupiers en vivo. La experiencia de casino real desde casa</p>
+        <div class="slide-cta">
+          <button class="btn-cta-primary" data-page="casino">Jugar Ahora</button>
+          <button class="btn-cta-secondary" data-page="promotions">Bonos Casino</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 5 -->
+    <div class="slide">
+      <img src="https://cdn.phototourl.com/member/2026-04-08-748a905d-6355-4f42-8221-61b8d758c914.jpg"
+           alt="TRIBUNA" class="slide-img" loading="lazy" />
+      <div class="slide-overlay"></div>
+      <div class="slide-content">
+        <span class="slide-badge"><i class="fas fa-mobile-alt"></i> 100% Responsive</span>
+        <h1 class="slide-title">Siempre <span class="neon">Contigo</span></h1>
+        <p class="slide-subtitle">Apuesta desde cualquier dispositivo. Retiros rápidos y pagos seguros las 24 horas</p>
+        <div class="slide-cta">
+          <button class="btn-cta-primary" id="btn-hero-register3">Comenzar Ahora</button>
+          <button class="btn-cta-secondary" data-page="contact">Contacto</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <button class="slider-arrow prev" aria-label="Anterior"><i class="fas fa-chevron-left"></i></button>
+    <button class="slider-arrow next" aria-label="Siguiente"><i class="fas fa-chevron-right"></i></button>
+    <div class="slider-controls">
+      <button class="slider-dot active"></button>
+      <button class="slider-dot"></button>
+      <button class="slider-dot"></button>
+      <button class="slider-dot"></button>
+      <button class="slider-dot"></button>
+    </div>
+  </section>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar">
+    <div class="stats-bar-inner">
+      <div class="stat-item"><i class="fas fa-circle" style="color:var(--red)"></i> <span id="stat-live">5</span> En Vivo</div>
+      <div class="stat-item"><i class="fas fa-futbol"></i> <span id="stat-matches">20</span> Partidos Hoy</div>
+      <div class="stat-item"><i class="fas fa-users"></i> <span>2,847</span> Apostando Ahora</div>
+      <div class="stat-item"><i class="fas fa-trophy"></i> <span>18</span> Ligas Disponibles</div>
+      <div class="stat-item"><i class="fas fa-clock"></i> Última actualización: <span id="last-refresh">--:--:--</span></div>
+    </div>
+  </div>
+
+  <!-- Ticker -->
+  <div class="ticker-tape">
+    <div class="ticker-content" id="ticker-content">
+      <span>Cargando partidos en vivo...</span>
+    </div>
+  </div>
+
+  <!-- Main Layout -->
+  <div id="main-content">
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar-left">
+      <!-- Sports -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-title"><i class="fas fa-layer-group"></i> Deportes</div>
+        <div class="sport-link active" data-sport="all">
+          <i class="fas fa-globe"></i> Todos
+          <span class="count">0</span>
+        </div>
+        <div class="sport-link" data-sport="Fútbol">
+          <i>⚽</i> Fútbol
+          <span class="count">0</span>
+        </div>
+        <div class="sport-link" data-sport="Basketball">
+          <i>🏀</i> Basketball
+          <span class="count">0</span>
+        </div>
+        <div class="sport-link" data-sport="Tenis">
+          <i>🎾</i> Tenis
+          <span class="count">0</span>
+        </div>
+        <div class="sport-link" data-sport="Béisbol">
+          <i>⚾</i> Béisbol
+          <span class="count">0</span>
+        </div>
+        <div class="sport-link" data-sport="Rugby">
+          <i>🏉</i> Rugby
+          <span class="count">0</span>
+        </div>
+        <div class="sport-link" data-sport="Hockey">
+          <i>🏒</i> Hockey
+          <span class="count">0</span>
+        </div>
+        <div class="sport-link" data-sport="MMA">
+          <i>🥊</i> MMA
+          <span class="count">0</span>
+        </div>
+      </div>
+
+      <!-- Top Leagues -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-title"><i class="fas fa-star"></i> Top Ligas</div>
+        <div class="sport-link" data-sport="Fútbol" onclick="filterByLeague('Premier League')">
+          <span>🏴󠁧󠁢󠁥󠁮󠁧󠁿</span> Premier League <span class="count" style="color:var(--yellow)">⭐</span>
+        </div>
+        <div class="sport-link" data-sport="Fútbol" onclick="filterByLeague('La Liga')">
+          <span>🇪🇸</span> La Liga <span class="count" style="color:var(--yellow)">⭐</span>
+        </div>
+        <div class="sport-link" data-sport="Fútbol" onclick="filterByLeague('Champions League')">
+          <span>🇪🇺</span> Champions <span class="count" style="color:var(--yellow)">⭐</span>
+        </div>
+        <div class="sport-link" data-sport="Fútbol" onclick="filterByLeague('Serie A')">
+          <span>🇮🇹</span> Serie A <span class="count" style="color:var(--yellow)">⭐</span>
+        </div>
+        <div class="sport-link" data-sport="Fútbol" onclick="filterByLeague('Bundesliga')">
+          <span>🇩🇪</span> Bundesliga <span class="count" style="color:var(--yellow)">⭐</span>
+        </div>
+        <div class="sport-link" data-sport="Basketball" onclick="filterByLeague('NBA')">
+          <span>🇺🇸</span> NBA <span class="count" style="color:var(--yellow)">⭐</span>
+        </div>
+      </div>
+
+      <!-- Deposit Quick -->
+      <div class="sidebar-section" style="padding:16px;">
+        <div class="sidebar-section-title" style="margin:-16px -16px 12px;padding:12px 16px;">
+          <i class="fas fa-wallet"></i> Recargar Saldo
+        </div>
+        <button class="btn-whatsapp-payment" style="
+          width:100%; padding:10px; background:rgba(37,211,102,0.1);
+          border:1px solid rgba(37,211,102,0.3); border-radius:var(--radius-sm);
+          color:#25D366; font-size:0.85rem; font-weight:700; cursor:pointer;
+          transition:var(--transition); display:flex; align-items:center;
+          justify-content:center; gap:8px;">
+          <i class="fab fa-whatsapp" style="font-size:1.1rem;"></i> WhatsApp
+        </button>
+        <div style="margin-top:8px;text-align:center;font-size:0.75rem;color:var(--text-muted);">
+          +591 61858888
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Content -->
+    <div class="center-content">
+
+      <!-- Filters Bar -->
+      <div class="filters-bar">
+        <div class="filter-group">
+          <span class="filter-label"><i class="fas fa-globe"></i> País</span>
+          <select class="filter-select" id="filter-country">
+            <option value="all">Todos los países</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label"><i class="fas fa-trophy"></i> Liga</span>
+          <select class="filter-select" id="filter-league">
+            <option value="all">Todas las ligas</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label"><i class="fas fa-futbol"></i> Deporte</span>
+          <select class="filter-select" id="filter-sport">
+            <option value="all">Todos los deportes</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label"><i class="fas fa-circle"></i> Estado</span>
+          <select class="filter-select" id="filter-status">
+            <option value="all">Todos</option>
+            <option value="live">En Vivo</option>
+            <option value="upcoming">Próximos</option>
+            <option value="finished">Finalizados</option>
+          </select>
+        </div>
+        <div class="search-group">
+          <span class="filter-label"><i class="fas fa-search"></i> Buscar</span>
+          <div class="search-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" class="search-input" id="search-input"
+                   placeholder="Equipo, liga, país..." />
+          </div>
+        </div>
+        <button class="btn-refresh" id="btn-refresh" title="Actualizar partidos">
+          <i class="fas fa-sync-alt"></i> <span>Actualizar</span>
+        </button>
+      </div>
+
+      <!-- Matches Section -->
+      <div>
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fas fa-calendar-alt"></i>
+            Partidos Destacados
+            <span class="section-badge" id="matches-count">0</span>
+          </h2>
+          <span id="refresh-status" style="font-size:0.75rem;color:var(--text-muted);">
+            <i class="fas fa-sync-alt" style="margin-right:5px;"></i>Auto-refresh: 45s
+          </span>
+        </div>
+        <div class="matches-grid" id="matches-container">
+          <!-- Matches rendered here by JS -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Sidebar: Ticket -->
+    <aside class="sidebar-right">
+      <div class="ticket-panel">
+        <div class="ticket-header">
+          <div class="ticket-title">
+            <i class="fas fa-ticket-alt"></i> Mi Ticket
+          </div>
+          <button class="ticket-clear" id="btn-clear-ticket">Limpiar</button>
+        </div>
+
+        <!-- Empty state -->
+        <div class="ticket-empty" id="ticket-empty">
+          <i class="fas fa-ticket-alt"></i>
+          <p>Selecciona cuotas para<br>añadir al ticket</p>
+        </div>
+
+        <!-- Selections -->
+        <div class="ticket-selections" id="ticket-selections"></div>
+
+        <!-- Footer -->
+        <div class="ticket-footer" id="ticket-footer" style="display:none">
+          <div class="ticket-summary">
+            <div class="summary-row">
+              <span class="label">Selecciones</span>
+              <span class="value" id="bet-count">0</span>
+            </div>
+            <div class="summary-row total">
+              <span class="label">Cuota Total</span>
+              <span class="value" id="total-odds">1.00</span>
+            </div>
+          </div>
+
+          <div class="ticket-stake-group">
+            <div class="stake-label">Monto a apostar</div>
+            <div class="stake-input-wrapper">
+              <span class="stake-currency">Bs</span>
+              <input type="number" class="stake-input" id="stake-input"
+                     placeholder="0.00" min="1" step="0.5" />
+            </div>
+            <div class="stake-presets">
+              <button class="stake-preset" data-amount="5">5</button>
+              <button class="stake-preset" data-amount="10">10</button>
+              <button class="stake-preset" data-amount="25">25</button>
+              <button class="stake-preset" data-amount="50">50</button>
+              <button class="stake-preset" data-amount="100">100</button>
+            </div>
+          </div>
+
+          <div class="potential-win">
+            <span class="pw-label"><i class="fas fa-coins"></i> Ganancia potencial</span>
+            <span class="pw-value" id="potential-win-value">Bs 0.00</span>
+          </div>
+
+          <button class="btn-place-bet" id="btn-place-bet">
+            <i class="fas fa-check"></i> Apostar Ahora
+          </button>
+
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+            <div style="font-size:0.75rem;color:var(--text-muted);text-align:center;margin-bottom:10px;">
+              Saldo disponible: <strong style="color:var(--neon)" id="ticket-balance">Bs 0.00</strong>
+            </div>
+            <button class="btn-whatsapp-payment" style="
+              width:100%; padding:9px; background:rgba(37,211,102,0.08);
+              border:1px solid rgba(37,211,102,0.2); border-radius:var(--radius-sm);
+              color:#25D366; font-size:0.78rem; font-weight:600; cursor:pointer;
+              display:flex; align-items:center; justify-content:center; gap:7px;">
+              <i class="fab fa-whatsapp"></i> Recargar por WhatsApp
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div><!-- /#main-content -->
+
+</div><!-- /#page-home -->
+
+<!-- ============================================
+     PAGE: SPORTS (Same as home but sport-focused)
+     ============================================ -->
+<div class="page" id="page-sports">
+  <div style="margin-top:70px;">
+    <div class="stats-bar">
+      <div class="stats-bar-inner">
+        <div class="stat-item"><i class="fas fa-futbol"></i> Todos los Deportes</div>
+      </div>
+    </div>
+    <div id="main-content" style="max-width:1440px;margin:0 auto;padding:24px 16px;">
+      <div class="center-content" style="width:100%">
+        <div class="page-hero">
+          <h2 class="section-title" style="font-size:1.8rem;margin-bottom:8px;">
+            <i class="fas fa-futbol"></i> Todos los Deportes
+          </h2>
+          <p style="color:var(--text-muted);font-size:0.9rem;">
+            Explora todos los mercados deportivos disponibles
+          </p>
+        </div>
+        <div class="filters-bar" style="margin-bottom:20px;">
+          <div class="filter-group">
+            <span class="filter-label">Deporte</span>
+            <select class="filter-select" id="filter-sport-sports" onchange="filterSportsPage(this.value)">
+              <option value="all">Todos</option>
+              <option value="Fútbol">⚽ Fútbol</option>
+              <option value="Basketball">🏀 Basketball</option>
+              <option value="Tenis">🎾 Tenis</option>
+            </select>
+          </div>
+          <div class="search-group" style="flex:2">
+            <span class="filter-label">Buscar equipo o liga</span>
+            <div class="search-wrapper">
+              <i class="fas fa-search"></i>
+              <input type="text" class="search-input" id="search-sports"
+                     placeholder="Buscar..." oninput="searchSportsPage(this.value)" />
+            </div>
+          </div>
+        </div>
+        <div class="matches-grid" id="sports-matches-container"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================
+     PAGE: EN VIVO
+     ============================================ -->
+<div class="page" id="page-live">
+  <div style="margin-top:70px;">
+    <div class="stats-bar">
+      <div class="stats-bar-inner">
+        <div class="stat-item">
+          <span class="live-badge">EN VIVO</span>
+        </div>
+        <div class="stat-item"><i class="fas fa-circle" style="color:var(--red)"></i>
+          Partidos en vivo: <span id="live-count" style="color:var(--red);font-weight:800;">0</span>
+        </div>
+      </div>
+    </div>
+    <div style="max-width:1440px;margin:0 auto;padding:24px 16px;">
+      <div class="page-hero" style="background:linear-gradient(135deg,#1a0000,#2a0000);border-color:rgba(255,68,68,0.2);">
+        <h2 style="font-size:2rem;margin-bottom:8px;font-family:'Oswald',sans-serif;">
+          <i class="fas fa-circle" style="color:var(--red);animation:liveBlink 1s infinite;"></i>
+          Partidos En Vivo
+        </h2>
+        <p style="color:var(--text-muted);">Apuesta en tiempo real mientras se juegan los partidos</p>
+      </div>
+      <div class="matches-grid" id="live-matches-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================
+     PAGE: RESULTADOS
+     ============================================ -->
+<div class="page" id="page-results">
+  <div style="margin-top:70px;">
+    <div class="page-wrapper">
+      <h1 class="page-title"><i class="fas fa-flag-checkered"></i> Resultados</h1>
+      <p class="page-subtitle">Resultados de los últimos partidos</p>
+      <div id="results-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================
+     PAGE: CASINO
+     ============================================ -->
+<div class="page" id="page-casino">
+  <div style="margin-top:70px;">
+    <div class="page-wrapper">
+
+      <div class="casino-hero">
+        <h1 class="casino-title">🎰 CASINO TRIBUNA</h1>
+        <p style="color:rgba(255,255,255,0.7);font-size:1rem;position:relative;">
+          Slots, Ruleta y Blackjack con croupiers en vivo
+        </p>
+      </div>
+
+      <!-- Tab Bar -->
+      <div class="tab-bar" style="max-width:500px;">
+        <button class="tab-btn active" onclick="setCasinoTab(this,'casino-slots')">🎰 Slots</button>
+        <button class="tab-btn" onclick="setCasinoTab(this,'casino-roulette')">🎡 Ruleta</button>
+        <button class="tab-btn" onclick="setCasinoTab(this,'casino-blackjack')">🃏 Blackjack</button>
+      </div>
+
+      <!-- SLOTS -->
+      <div id="casino-slots">
+        <div class="section-header" style="margin-bottom:20px;">
+          <h2 class="section-title"><i>🎰</i> Tragamonedas</h2>
+        </div>
+        <div class="casino-games-grid">
+          <div class="casino-card">
+            <div class="casino-card-img casino-slots-bg">🍒</div>
+            <div class="casino-card-body">
+              <div class="casino-card-title">Classic Fruits</div>
+              <div class="casino-card-desc">Tragamonedas clásica con frutas. RTP 96.5%</div>
+              <div style="display:flex;gap:8px;margin-bottom:12px;font-size:0.75rem;">
+                <span style="color:var(--neon);">Volatilidad: Media</span>
+                <span style="color:var(--text-muted);">·</span>
+                <span style="color:var(--yellow);">Jackpot: Bs 50,000</span>
+              </div>
+              <button class="btn-play-casino" style="background:linear-gradient(135deg,#8B0000,#c00);color:white;border:none;">
+                <i class="fas fa-play"></i> Jugar Ahora
+              </button>
+            </div>
+          </div>
+          <div class="casino-card">
+            <div class="casino-card-img" style="background:linear-gradient(135deg,#1a1a0d,#3a3a10)">⚡</div>
+            <div class="casino-card-body">
+              <div class="casino-card-title">Thunder Bolt</div>
+              <div class="casino-card-desc">5 carretes, 25 líneas de pago. RTP 97.2%</div>
+              <div style="display:flex;gap:8px;margin-bottom:12px;font-size:0.75rem;">
+                <span style="color:var(--neon);">Volatilidad: Alta</span>
+                <span style="color:var(--text-muted);">·</span>
+                <span style="color:var(--yellow);">Jackpot: Bs 100,000</span>
+              </div>
+              <button class="btn-play-casino" style="background:linear-gradient(135deg,#1a4a00,#2a7a00);color:white;border:none;">
+                <i class="fas fa-play"></i> Jugar Ahora
+              </button>
+            </div>
+          </div>
+          <div class="casino-card">
+            <div class="casino-card-img" style="background:linear-gradient(135deg,#0d1a2a,#102040)">💎</div>
+            <div class="casino-card-body">
+              <div class="casino-card-title">Diamond Rush</div>
+              <div class="casino-card-desc">Gemas y diamantes. Giros gratis ilimitados. RTP 95.8%</div>
+              <div style="display:flex;gap:8px;margin-bottom:12px;font-size:0.75rem;">
+                <span style="color:var(--neon);">Volatilidad: Baja</span>
+                <span style="color:var(--text-muted);">·</span>
+                <span style="color:var(--yellow);">Jackpot: Bs 25,000</span>
+              </div>
+              <button class="btn-play-casino" style="background:linear-gradient(135deg,#001a4a,#003080);color:white;border:none;">
+                <i class="fas fa-play"></i> Jugar Ahora
+              </button>
+            </div>
+          </div>
+          <div class="casino-card">
+            <div class="casino-card-img" style="background:linear-gradient(135deg,#1a0a2a,#3a1050)">🌙</div>
+            <div class="casino-card-body">
+              <div class="casino-card-title">Moon Fortune</div>
+              <div class="casino-card-desc">Bonus Round especial. Multiplicadores x500. RTP 96.1%</div>
+              <div style="display:flex;gap:8px;margin-bottom:12px;font-size:0.75rem;">
+                <span style="color:var(--neon);">Volatilidad: Alta</span>
+                <span style="color:var(--text-muted);">·</span>
+                <span style="color:var(--yellow);">Jackpot: Bs 75,000</span>
+              </div>
+              <button class="btn-play-casino" style="background:linear-gradient(135deg,#3a0a5a,#6a1a8a);color:white;border:none;">
+                <i class="fas fa-play"></i> Jugar Ahora
+              </button>
+            </div>
+          </div>
+          <div class="casino-card" style="position:relative;">
+            <div class="casino-card-img" style="background:linear-gradient(135deg,#0a1a0a,#102010)">🐉</div>
+            <div class="coming-soon-overlay"><span class="coming-soon-tag">Próximamente</span></div>
+            <div class="casino-card-body">
+              <div class="casino-card-title">Dragon's Fortune</div>
+              <div class="casino-card-desc">El dragón de oro guarda el tesoro. RTP 98.0%</div>
+              <button class="btn-play-casino" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--text-muted);">
+                Próximamente
+              </button>
+            </div>
+          </div>
+          <div class="casino-card" style="position:relative;">
+            <div class="casino-card-img" style="background:linear-gradient(135deg,#1a0a0a,#2a1010)">🔥</div>
+            <div class="coming-soon-overlay"><span class="coming-soon-tag">Próximamente</span></div>
+            <div class="casino-card-body">
+              <div class="casino-card-title">Fire Inferno</div>
+              <div class="casino-card-desc">Jackpot progresivo. Gana millones. RTP 94.5%</div>
+              <button class="btn-play-casino" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--text-muted);">
+                Próximamente
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROULETTE -->
+      <div id="casino-roulette" style="display:none;">
+        <div class="section-header" style="margin-bottom:20px;">
+          <h2 class="section-title"><i>🎡</i> Ruleta</h2>
+        </div>
+        <div class="casino-games-grid">
+          <div class="casino-card">
+            <div class="casino-card-img casino-roulette-bg">🎡</div>
+            <div class="casino-card-body">
+              <div class="casino-card-title">Ruleta Europea</div>
+              <div class="casino-card-desc">Un solo cero. Ventaja de casa 2.7%. La favorita de los expertos.</div>
+              <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+                <span style="font-size:0.72rem;padding:3px 8px;border-radius:10px;background:rgba(0,255,136,0.12);color:var(--neon);">RTP 97.3%</span>
+                <span style="font-size:0.72rem;padding:3px 8px;border-radius:10px;background:rgba(68,136,255,0.12);color:#88aaff;">Croupier Live</span>
+              </div>
+              <button class="btn-play-casino" style="background:linear-gradient(135deg,#001a4a,#003080);color:white;border:none;">
+                <i class="fas fa-play"></i> Jugar Ahora
+              </button>
+            </div>
+          </div>
+          <div class="casino-card">
+            <div class="casino-card-img" style="background:linear-gradient(135deg,#1a0000,#300000)">🎰</div>
+            <div class="casino-card-body">
+              <div class="casino-card-title">Ruleta Americana</div>
+              <div class="casino-card-desc">Doble cero añade más emoción. Pagos hasta 35:1.</div>
+              <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+                <span style="font-size:0.72rem;padding:3px 8px;border-radius:10px;background:rgba(255,68,68,0.12);color:#ff8888;">RTP 94.7%</span>
+                <span style="font-size:0.72rem;padding:3px 8px;border-radius:10px;background:rgba(255,215,0,0.12);color:var(--yellow);">Alta Emoción</span>
+              </div>
+              <button class="btn-play-casino" style="background:linear-gradient(135deg,#8B0000,#c00);color:white;border:none;">
+                <i class="fas fa-play"></i> Jugar Ahora
+              </button>
+            </div>
+          </div>
+          <div class="casino-card">
+            <div class="casino-card-img" style="background:linear-gradient(135deg,#0a1a0a,#102010)">💫</div>
+            <div class="casino-card-body">
+              <div class="casino-card-title">Ruleta VIP</div>
+              <div class="casino-card-desc">Mesa de altos límites. Apuestas desde Bs 100 hasta Bs 50,000.</div>
+              <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+                <span style="font-size:0.72rem;padding:3px 8px;border-radius:10px;background:rgba(0,255,136,0.12);color:var(--neon);">RTP 97.3%</span>
+                <span style="font-size:0.72rem;padding:3px 8px;border-radius:10px;background:rgba(150,50,255,0.12);color:#bb88ff;">VIP Exclusivo</span>
+              </div>
+              <button class="btn-play-casino" style="background:linear-gradient(135deg,#1a0050,#3a0090);color:white;border:none;">
+                <i class="fas fa-crown"></i> Acceso VIP
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLACKJACK -->
+      <div id="casino-blackjack" style="display:none;">
+        <div class="section-header" style="margin-bottom:20px;">
+          <h2 class="section-title"><i>🃏</i> Blackjack</h2>
+        </div>
+        <div class="casino-games-grid">
+          <div class="casino-card">
+            <div class="casino-card-img casino-blackjack-bg">🃏</div>
+            <div class="casino-card-body">
+              <div class="casino-card-title">Blackjack Clásico</div>
+              <div class="casino-card-desc">El clásico 21. Dobla, divide y apuesta doble. RTP 99.5%</div>
+              <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+                <span style="font-size:0.72rem;padding:3px 8px;border-radius:10px;background:rgba(0,255,136,0.12);color:var(--neon);">RTP 99.5%</span>
+                <span style="font-size:0.72rem;padding:3px 8px;border-radius:10px;background:rgba(68,136,255,0.12);color:#88aaff;">Live Dealer</span>
+              </div>
+              <button class="btn-play-casino" style="background:linear-gradient(135deg,#0a3a0a,#1a6a1a);color:white;border:none;">
+                <i class="fas fa-play"></i> Jugar Ahora
+              </button>
+            </div>
+          </div>
+          <div class="casino-card">
+            <div class="casino-card-img" style="background:linear-gradient(135deg,#2a1a00,#503000)">♠️</div>
+            <div class="casino-card-body">
+              <div class="casino-card-title">Blackjack Turbo</div>
+              <div class="casino-card-desc">Partidas ultrarrápidas. Perfecta para jugadores experimentados.</div>
+              <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+                <span style="font-size:0.72rem;padding:3px 8px;border-radius:10px;background:rgba(0,255,136,0.12);color:var(--neon);">RTP 99.2%</span>
+                <span style="font-size:0.72rem;padding:3px 8px;border-radius:10px;background:rgba(255,136,0,0.12);color:#ffaa44;">Turbo Speed</span>
+              </div>
+              <button class="btn-play-casino" style="background:linear-gradient(135deg,#4a3a00,#806000);color:white;border:none;">
+                <i class="fas fa-bolt"></i> Jugar Turbo
+              </button>
+            </div>
+          </div>
+          <div class="casino-card">
+            <div class="casino-card-img" style="background:linear-gradient(135deg,#0d0d2a,#1a1a50)">👑</div>
+            <div class="casino-card-body">
+              <div class="casino-card-title">Blackjack VIP Multi-Mesa</div>
+              <div class="casino-card-desc">Juega en hasta 5 mesas simultáneamente. Jackpots disponibles.</div>
+              <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+                <span style="font-size:0.72rem;padding:3px 8px;border-radius:10px;background:rgba(0,255,136,0.12);color:var(--neon);">RTP 99.7%</span>
+                <span style="font-size:0.72rem;padding:3px 8px;border-radius:10px;background:rgba(150,50,255,0.12);color:#bb88ff;">Multi-Mesa</span>
+              </div>
+              <button class="btn-play-casino" style="background:linear-gradient(135deg,#1a0050,#3a0090);color:white;border:none;">
+                <i class="fas fa-crown"></i> Acceso VIP
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============================================
+     PAGE: PROMOCIONES
+     ============================================ -->
+<div class="page" id="page-promotions">
+  <div style="margin-top:70px;">
+    <div class="page-wrapper">
+      <h1 class="page-title"><i class="fas fa-gift"></i> Promociones</h1>
+      <p class="page-subtitle">Las mejores ofertas y bonos exclusivos para ti</p>
+
+      <div class="promos-grid">
+        <!-- Promo 1 -->
+        <div class="promo-card">
+          <div class="promo-card-banner promo-gradient-1">
+            <div style="text-align:center">
+              <div style="font-size:2.5rem;">🎁</div>
+              <div style="font-size:1.3rem;font-weight:800;color:var(--neon);">Bs 500 GRATIS</div>
+            </div>
+          </div>
+          <div class="promo-card-body">
+            <span class="promo-tag tag-green">Nuevo Usuario</span>
+            <div class="promo-card-title">Bono de Bienvenida</div>
+            <div class="promo-card-desc">
+              Regístrate y recibe Bs 500 de saldo gratuito para apostar en todos los deportes disponibles. Sin depósito mínimo requerido.
+            </div>
+            <button class="btn-claim-promo" style="
+              width:100%; padding:11px; background:var(--neon); color:var(--primary-dark);
+              border-radius:var(--radius-sm); font-weight:800; font-size:0.88rem;
+              text-transform:uppercase; letter-spacing:1px; border:none; cursor:pointer;">
+              Reclamar Ahora
+            </button>
+          </div>
+        </div>
+
+        <!-- Promo 2 -->
+        <div class="promo-card">
+          <div class="promo-card-banner promo-gradient-2">
+            <div style="text-align:center">
+              <div style="font-size:2.5rem;">⚽</div>
+              <div style="font-size:1.3rem;font-weight:800;color:var(--yellow);">CUOTAS x2</div>
+            </div>
+          </div>
+          <div class="promo-card-body">
+            <span class="promo-tag tag-yellow">Fines de Semana</span>
+            <div class="promo-card-title">Cuotas Mejoradas</div>
+            <div class="promo-card-desc">
+              Todos los sábados y domingos, las cuotas de los partidos de fútbol se multiplican x2. ¡Gana el doble con las mismas apuestas!
+            </div>
+            <button class="btn-claim-promo" style="
+              width:100%; padding:11px; background:var(--yellow); color:var(--primary-dark);
+              border-radius:var(--radius-sm); font-weight:800; font-size:0.88rem;
+              text-transform:uppercase; letter-spacing:1px; border:none; cursor:pointer;">
+              Activar Promo
+            </button>
+          </div>
+        </div>
+
+        <!-- Promo 3 -->
+        <div class="promo-card">
+          <div class="promo-card-banner promo-gradient-3">
+            <div style="text-align:center">
+              <div style="font-size:2.5rem;">🎰</div>
+              <div style="font-size:1.3rem;font-weight:800;color:#ff88aa;">50 GIROS GRATIS</div>
+            </div>
+          </div>
+          <div class="promo-card-body">
+            <span class="promo-tag tag-red">Casino</span>
+            <div class="promo-card-title">Giros Gratis en Slots</div>
+            <div class="promo-card-desc">
+              Realiza tu primer depósito y obtén 50 giros gratuitos en nuestras tragamonedas más populares. Válido por 7 días.
+            </div>
+            <button class="btn-claim-promo" style="
+              width:100%; padding:11px; background:linear-gradient(135deg,#c00,#ff4444); color:white;
+              border-radius:var(--radius-sm); font-weight:800; font-size:0.88rem;
+              text-transform:uppercase; letter-spacing:1px; border:none; cursor:pointer;">
+              Obtener Giros
+            </button>
+          </div>
+        </div>
+
+        <!-- Promo 4 -->
+        <div class="promo-card">
+          <div class="promo-card-banner promo-gradient-4">
+            <div style="text-align:center">
+              <div style="font-size:2.5rem;">💰</div>
+              <div style="font-size:1.3rem;font-weight:800;color:#88aaff;">CASHBACK 10%</div>
+            </div>
+          </div>
+          <div class="promo-card-body">
+            <span class="promo-tag tag-blue">Semanal</span>
+            <div class="promo-card-title">Cashback Semanal</div>
+            <div class="promo-card-desc">
+              Recupera el 10% de tus pérdidas cada semana. El cashback se acredita automáticamente todos los lunes en tu saldo.
+            </div>
+            <button class="btn-claim-promo" style="
+              width:100%; padding:11px; background:linear-gradient(135deg,#003080,#0050c0); color:white;
+              border-radius:var(--radius-sm); font-weight:800; font-size:0.88rem;
+              text-transform:uppercase; letter-spacing:1px; border:none; cursor:pointer;">
+              Activar Cashback
+            </button>
+          </div>
+        </div>
+
+        <!-- Promo 5 -->
+        <div class="promo-card">
+          <div class="promo-card-banner" style="background:linear-gradient(135deg,#1a1a00,#3a3a00)">
+            <div style="text-align:center">
+              <div style="font-size:2.5rem;">🏆</div>
+              <div style="font-size:1.3rem;font-weight:800;color:var(--yellow);">COMBO BOOST</div>
+            </div>
+          </div>
+          <div class="promo-card-body">
+            <span class="promo-tag tag-yellow">Combinadas</span>
+            <div class="promo-card-title">Boost de Acumuladoras</div>
+            <div class="promo-card-desc">
+              Cuantas más selecciones en tu apuesta combinada, mayor el boost: 3 selecciones +5%, 5 selecciones +10%, 8+ selecciones +20%.
+            </div>
+            <button class="btn-claim-promo" style="
+              width:100%; padding:11px; background:linear-gradient(135deg,#4a4a00,#808000); color:white;
+              border-radius:var(--radius-sm); font-weight:800; font-size:0.88rem;
+              text-transform:uppercase; letter-spacing:1px; border:none; cursor:pointer;">
+              Apostar Combo
+            </button>
+          </div>
+        </div>
+
+        <!-- Promo 6 -->
+        <div class="promo-card">
+          <div class="promo-card-banner" style="background:linear-gradient(135deg,#0a2a0a,#1a5a1a)">
+            <div style="text-align:center">
+              <div style="font-size:2.5rem;">📱</div>
+              <div style="font-size:1.3rem;font-weight:800;color:var(--neon);">RECARGA x WS</div>
+            </div>
+          </div>
+          <div class="promo-card-body">
+            <span class="promo-tag tag-green">WhatsApp</span>
+            <div class="promo-card-title">Recarga por WhatsApp</div>
+            <div class="promo-card-desc">
+              Recarga tu saldo por WhatsApp y recibe un 5% extra de bonificación en cada recarga. Atención 24/7. Mínimo Bs 20.
+            </div>
+            <button class="btn-whatsapp-payment" style="
+              width:100%; padding:11px; background:rgba(37,211,102,0.15);
+              border:2px solid rgba(37,211,102,0.4); border-radius:var(--radius-sm);
+              color:#25D366; font-weight:800; font-size:0.88rem;
+              text-transform:uppercase; letter-spacing:1px; cursor:pointer;
+              display:flex; align-items:center; justify-content:center; gap:8px;">
+              <i class="fab fa-whatsapp" style="font-size:1.1rem;"></i> Recargar Ahora
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============================================
+     PAGE: CONTACTO
+     ============================================ -->
+<div class="page" id="page-contact">
+  <div style="margin-top:70px;">
+    <div class="page-wrapper">
+      <h1 class="page-title"><i class="fas fa-headset"></i> Contacto</h1>
+      <p class="page-subtitle">Estamos disponibles 24/7 para ayudarte</p>
+
+      <div class="contact-grid">
+        <!-- WhatsApp -->
+        <div class="contact-card">
+          <div class="contact-icon contact-icon-green">
+            <i class="fab fa-whatsapp"></i>
+          </div>
+          <div class="contact-title">WhatsApp</div>
+          <div class="contact-desc">
+            Atención personalizada por WhatsApp. Recarga de saldo, retiros, consultas y soporte técnico disponible las 24 horas los 7 días de la semana.
+          </div>
+          <div class="contact-value" style="margin-bottom:16px;">
+            <i class="fas fa-phone"></i> +591 61858888
+          </div>
+          <a href="https://wa.me/59161858888?text=Hola%20TRIBUNA%2C%20necesito%20ayuda"
+             target="_blank"
+             style="display:flex;align-items:center;justify-content:center;gap:8px;
+                    padding:12px;background:rgba(37,211,102,0.15);
+                    border:1px solid rgba(37,211,102,0.3);border-radius:var(--radius-sm);
+                    color:#25D366;font-weight:700;font-size:0.9rem;text-transform:uppercase;">
+            <i class="fab fa-whatsapp fa-lg"></i> Enviar Mensaje
+          </a>
+        </div>
+
+        <!-- Transferencia Bancaria -->
+        <div class="contact-card">
+          <div class="contact-icon contact-icon-blue">
+            <i class="fas fa-university"></i>
+          </div>
+          <div class="contact-title">Transferencia Bancaria</div>
+          <div class="contact-desc">
+            Realiza tu depósito por transferencia bancaria. Una vez confirmado el pago, tu saldo se acredita en menos de 30 minutos.
+          </div>
+          <div style="background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;margin-bottom:16px;">
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:4px;">Banco</div>
+            <div style="font-weight:700;margin-bottom:10px;">Banco Unión · BCP · Tigo Money</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:4px;">WhatsApp para datos bancarios</div>
+            <div style="color:var(--neon);font-weight:700;">+591 61858888</div>
+          </div>
+          <button class="btn-whatsapp-payment" style="
+            width:100%;padding:12px;background:rgba(68,136,255,0.1);
+            border:1px solid rgba(68,136,255,0.3);border-radius:var(--radius-sm);
+            color:#88aaff;font-weight:700;font-size:0.88rem;cursor:pointer;
+            display:flex;align-items:center;justify-content:center;gap:8px;">
+            <i class="fas fa-info-circle"></i> Solicitar Datos
+          </button>
+        </div>
+
+        <!-- Soporte -->
+        <div class="contact-card">
+          <div class="contact-icon contact-icon-yellow">
+            <i class="fas fa-headset"></i>
+          </div>
+          <div class="contact-title">Soporte Técnico</div>
+          <div class="contact-desc">
+            ¿Problemas con tu cuenta, apuestas o pagos? Nuestro equipo de soporte está listo para resolver cualquier inconveniente de forma rápida y eficiente.
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px;font-size:0.85rem;">
+              <i class="fas fa-clock" style="color:var(--yellow);"></i>
+              <span>Disponible 24/7</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:0.85rem;">
+              <i class="fas fa-bolt" style="color:var(--yellow);"></i>
+              <span>Respuesta en menos de 5 minutos</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:0.85rem;">
+              <i class="fas fa-shield-alt" style="color:var(--yellow);"></i>
+              <span>Cuenta segura garantizada</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Retiros -->
+        <div class="contact-card">
+          <div class="contact-icon contact-icon-red">
+            <i class="fas fa-money-bill-wave"></i>
+          </div>
+          <div class="contact-title">Retiros y Pagos</div>
+          <div class="contact-desc">
+            Solicita tu retiro por WhatsApp. Procesamos retiros 24/7. Mínimo Bs 20. Sin límite máximo para usuarios verificados.
+          </div>
+          <div style="background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;margin-bottom:16px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:0.82rem;">
+              <div>
+                <div style="color:var(--text-muted);margin-bottom:3px;">Mín. Retiro</div>
+                <div style="font-weight:700;color:var(--neon);">Bs 20</div>
+              </div>
+              <div>
+                <div style="color:var(--text-muted);margin-bottom:3px;">Tiempo</div>
+                <div style="font-weight:700;color:var(--neon);">~30 min</div>
+              </div>
+              <div>
+                <div style="color:var(--text-muted);margin-bottom:3px;">Método</div>
+                <div style="font-weight:700;">Transferencia</div>
+              </div>
+              <div>
+                <div style="color:var(--text-muted);margin-bottom:3px;">Comisión</div>
+                <div style="font-weight:700;color:var(--neon);">0%</div>
+              </div>
+            </div>
+          </div>
+          <a href="https://wa.me/59161858888?text=Hola%20TRIBUNA%2C%20quiero%20retirar%20mi%20saldo"
+             target="_blank"
+             style="display:flex;align-items:center;justify-content:center;gap:8px;
+                    padding:12px;background:rgba(255,68,68,0.1);
+                    border:1px solid rgba(255,68,68,0.3);border-radius:var(--radius-sm);
+                    color:#ff8888;font-weight:700;font-size:0.88rem;text-transform:uppercase;">
+            <i class="fas fa-paper-plane"></i> Solicitar Retiro
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============================================
+     PAGE: MIS APUESTAS
+     ============================================ -->
+<div class="page" id="page-history">
+  <div style="margin-top:70px;">
+    <div class="page-wrapper">
+      <h1 class="page-title"><i class="fas fa-history"></i> Mis Apuestas</h1>
+      <p class="page-subtitle">Historial completo de tus apuestas</p>
+
+      <!-- Balance Summary -->
+      <div class="admin-stats" style="margin-bottom:24px;">
+        <div class="admin-stat-card">
+          <div class="admin-stat-label">Saldo Actual</div>
+          <div class="admin-stat-value" style="color:var(--neon)" id="history-balance">Bs 0</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-label">Total Apostado</div>
+          <div class="admin-stat-value" style="color:var(--yellow)" id="history-total-bet">Bs 0</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-label">Apuestas Activas</div>
+          <div class="admin-stat-value" style="color:var(--blue)" id="history-pending">0</div>
+        </div>
+      </div>
+
+      <div id="bet-history-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================
+     PAGE: ADMIN
+     ============================================ -->
+<div class="page" id="page-admin">
+  <div style="margin-top:70px;">
+    <div class="page-wrapper">
+      <h1 class="page-title">
+        <i class="fas fa-shield-alt" style="color:var(--yellow)"></i>
+        Panel Administrativo
+      </h1>
+      <p class="page-subtitle">Control total del sistema TRIBUNA</p>
+
+      <div class="admin-stats">
+        <div class="admin-stat-card">
+          <div class="admin-stat-label">Usuarios Registrados</div>
+          <div class="admin-stat-value" style="color:var(--neon)" id="admin-user-count">0</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-label">Partidos Activos</div>
+          <div class="admin-stat-value" style="color:var(--blue)" id="admin-match-count">0</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-label">Apuestas Hoy</div>
+          <div class="admin-stat-value" style="color:var(--yellow)">0</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-label">En Vivo Ahora</div>
+          <div class="admin-stat-value" style="color:var(--red)">5</div>
+        </div>
+      </div>
+
+      <div class="admin-panel">
+        <div class="admin-header">
+          <div class="admin-title"><i class="fas fa-users"></i> Gestión de Usuarios</div>
+          <button onclick="UI.renderAdminPanel()" style="
+            padding:7px 16px;background:rgba(0,255,136,0.1);
+            border:1px solid var(--border);border-radius:6px;
+            color:var(--neon);font-size:0.78rem;font-weight:600;cursor:pointer;">
+            <i class="fas fa-sync-alt"></i> Actualizar
+          </button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Saldo</th>
+                <th>Rol</th>
+                <th>Último Acceso</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-table">
+              <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">Cargando usuarios...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============================================
+     MODALS
+     ============================================ -->
+
+<!-- Login Modal -->
+<div class="modal-overlay" id="modal-login">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title">Iniciar Sesión</h2>
+        <p class="modal-subtitle">Accede a tu cuenta TRIBUNA</p>
+      </div>
+      <button class="modal-close" data-close-modal><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <form id="form-login" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email</label>
+          <input type="email" id="login-email" class="form-input" placeholder="tu@email.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Contraseña</label>
+          <input type="password" id="login-password" class="form-input" placeholder="••••••••" required />
+        </div>
+        <div class="form-error" id="login-error"></div>
+        <button type="submit" class="btn-submit">
+          <i class="fas fa-sign-in-alt"></i> Entrar
+        </button>
+      </form>
+      <!-- Admin Quick Access -->
+      <div style="margin-top:16px;padding:12px;background:rgba(255,215,0,0.06);
+                  border:1px solid rgba(255,215,0,0.2);border-radius:var(--radius-sm);">
+        <div style="font-size:0.75rem;color:var(--yellow);font-weight:700;margin-bottom:8px;">
+          <i class="fas fa-shield-alt"></i> Acceso Administrador
+        </div>
+        <button id="btn-admin-quick-login" style="
+          width:100%;padding:8px;background:rgba(255,215,0,0.1);
+          border:1px solid rgba(255,215,0,0.3);border-radius:6px;
+          color:var(--yellow);font-size:0.78rem;font-weight:600;cursor:pointer;">
+          <i class="fas fa-key"></i> Usar credenciales de admin
+        </button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      ¿No tienes cuenta? <a id="link-to-register">Regístrate aquí</a>
+    </div>
+  </div>
+</div>
+
+<!-- Register Modal -->
+<div class="modal-overlay" id="modal-register">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title">Crear Cuenta</h2>
+        <p class="modal-subtitle">Únete a TRIBUNA · Bono Bs 500 de bienvenida</p>
+      </div>
+      <button class="modal-close" data-close-modal><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <form id="form-register" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="reg-name">Nombre completo</label>
+          <input type="text" id="reg-name" class="form-input" placeholder="Tu nombre" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Email</label>
+          <input type="email" id="reg-email" class="form-input" placeholder="tu@email.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Contraseña</label>
+          <input type="password" id="reg-password" class="form-input" placeholder="Mínimo 6 caracteres" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password2">Confirmar contraseña</label>
+          <input type="password" id="reg-password2" class="form-input" placeholder="Repite tu contraseña" required />
+        </div>
+        <div class="form-error" id="register-error"></div>
+        <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:12px;line-height:1.5;">
+          Al registrarte aceptas los <span style="color:var(--neon);cursor:pointer">Términos y Condiciones</span> y
+          confirmas que tienes al menos 18 años.
+        </div>
+        <button type="submit" class="btn-submit">
+          <i class="fas fa-user-plus"></i> Crear Cuenta Gratis
+        </button>
+      </form>
+    </div>
+    <div class="modal-footer">
+      ¿Ya tienes cuenta? <a id="link-to-login">Inicia sesión aquí</a>
+    </div>
+  </div>
+</div>
+
+<!-- Stream Modal -->
+<div class="modal-overlay" id="modal-stream">
+  <div class="modal stream-modal">
+    <div class="modal-header" style="padding:16px 20px 16px;">
+      <div>
+        <h3 class="modal-title" id="stream-title" style="font-size:1.1rem;">Partido en Vivo</h3>
+      </div>
+      <button class="modal-close" data-close-modal><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" style="padding:0;">
+      <div class="stream-container" id="stream-container">
+        <div class="stream-placeholder">
+          <i class="fas fa-broadcast-tower"></i>
+          <p>Cargando transmisión...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================
+     FLOATING ELEMENTS
+     ============================================ -->
+
+<!-- WhatsApp Float -->
+<a href="https://wa.me/59161858888" target="_blank" class="whatsapp-float" title="Contactar por WhatsApp">
+  <i class="fab fa-whatsapp"></i>
+</a>
+
+<!-- Auto-refresh indicator -->
+<div id="refresh-indicator">
+  <i class="fas fa-sync-alt" style="animation:spin 1s linear infinite;"></i>
+  Actualizando partidos...
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- ============================================
+     FOOTER
+     ============================================ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img src="https://cdn.phototourl.com/member/2026-04-08-0e995c3b-7670-4baf-a871-929904d2f35d.png"
+             alt="TRIBUNA" class="footer-logo"
+             onerror="this.outerHTML='<span style=\'font-family:Oswald,sans-serif;font-size:1.4rem;font-weight:700;color:#00FF88\'>TRIBUNA</span>'" />
+        <p>La casa de apuestas deportivas más confiable. Cuotas competitivas, pagos seguros y atención 24/7. Apuesta con responsabilidad.</p>
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <a href="https://wa.me/59161858888" target="_blank"
+             style="width:36px;height:36px;border-radius:50%;background:rgba(37,211,102,0.15);
+                    border:1px solid rgba(37,211,102,0.3);display:flex;align-items:center;
+                    justify-content:center;color:#25D366;font-size:1rem;">
+            <i class="fab fa-whatsapp"></i>
+          </a>
+          <div style="width:36px;height:36px;border-radius:50%;background:rgba(0,255,136,0.08);
+                      border:1px solid var(--border);display:flex;align-items:center;
+                      justify-content:center;color:var(--neon);font-size:1rem;cursor:pointer;">
+            <i class="fab fa-instagram"></i>
+          </div>
+          <div style="width:36px;height:36px;border-radius:50%;background:rgba(0,255,136,0.08);
+                      border:1px solid var(--border);display:flex;align-items:center;
+                      justify-content:center;color:var(--neon);font-size:1rem;cursor:pointer;">
+            <i class="fab fa-twitter"></i>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Deportes</div>
+        <div class="footer-links">
+          <span class="footer-link" data-page="home">⚽ Fútbol</span>
+          <span class="footer-link" data-page="home">🏀 Basketball</span>
+          <span class="footer-link" data-page="home">🎾 Tenis</span>
+          <span class="footer-link" data-page="live">🔴 En Vivo</span>
+          <span class="footer-link" data-page="results">🏁 Resultados</span>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Plataforma</div>
+        <div class="footer-links">
+          <span class="footer-link" data-page="casino">🎰 Casino</span>
+          <span class="footer-link" data-page="promotions">🎁 Promociones</span>
+          <span class="footer-link" data-page="history">📋 Mis Apuestas</span>
+          <span class="footer-link" data-page="contact">💬 Soporte</span>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Pagos</div>
+        <div class="footer-links">
+          <span class="footer-link">🏦 Transferencia Bancaria</span>
+          <span class="footer-link">💚 Tigo Money</span>
+          <span class="footer-link">📱 WhatsApp Pay</span>
+        </div>
+        <div style="margin-top:16px;">
+          <div class="footer-col-title">Contacto</div>
+          <a href="https://wa.me/59161858888" target="_blank"
+             style="display:flex;align-items:center;gap:8px;color:#25D366;font-size:0.85rem;font-weight:600;">
+            <i class="fab fa-whatsapp"></i> +591 61858888
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 TRIBUNA · Todos los derechos reservados</div>
+      <div style="display:flex;gap:16px;align-items:center;">
+        <span class="age-badge">+18</span>
+        <span>Juega con responsabilidad</span>
+        <span style="color:var(--neon);">Bolivia</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================================
+     SCRIPTS
+     ============================================ -->
+<script src="js/api.js"></script>
+<script src="js/balance.js"></script>
+<script src="js/betting.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+
+<script>
+/* ---- Extra global helpers ---- */
+
+function filterByLeague(league) {
+  const leagueFilter = document.getElementById('filter-league');
+  if (leagueFilter) {
+    // Try to find the option
+    const opts = Array.from(leagueFilter.options);
+    const found = opts.find(o => o.value === league);
+    if (found) {
+      leagueFilter.value = league;
+    }
+  }
+  const searchInput = document.getElementById('search-input');
+  if (searchInput) searchInput.value = league;
+  // Trigger filter
+  document.getElementById('filter-league') && (document.getElementById('filter-league').dispatchEvent(new Event('change')));
+}
+
+function filterSportsPage(sport) {
+  const all = API.getAllMatches();
+  const filtered = sport === 'all' ? all : all.filter(m => m.sport === sport);
+  UI.renderMatches(filtered, 'sports-matches-container');
+}
+
+function searchSportsPage(query) {
+  const all = API.getAllMatches();
+  const sport = document.getElementById('filter-sport-sports')?.value || 'all';
+  let filtered = sport === 'all' ? all : all.filter(m => m.sport === sport);
+  if (query.trim()) {
+    const q = query.toLowerCase();
+    filtered = filtered.filter(m =>
+      m.home.toLowerCase().includes(q) ||
+      m.away.toLowerCase().includes(q) ||
+      m.league.toLowerCase().includes(q)
+    );
+  }
+  UI.renderMatches(filtered, 'sports-matches-container');
+}
+
+function setCasinoTab(btn, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['casino-slots','casino-roulette','casino-blackjack'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = id === tabId ? 'block' : 'none';
+  });
+}
+
+// Update ticket balance display
+document.addEventListener('tribuna:ticket_updated', () => {
+  const el = document.getElementById('ticket-balance');
+  if (el) el.textContent = `Bs ${Balance.getBalance().toFixed(2)}`;
+});
+
+// Show nav history when user logs in
+document.addEventListener('tribuna:user_logged_in', () => {
+  const navHistory = document.getElementById('nav-history');
+  if (navHistory) navHistory.style.display = 'block';
+  const navAdmin = document.getElementById('nav-admin');
+  if (navAdmin) navAdmin.style.display = Balance.isAdmin() ? 'block' : 'none';
+});
+document.addEventListener('tribuna:user_logged_out', () => {
+  const navHistory = document.getElementById('nav-history');
+  if (navHistory) navHistory.style.display = 'none';
+  const navAdmin = document.getElementById('nav-admin');
+  if (navAdmin) navAdmin.style.display = 'none';
+});
+
+// Update hero register buttons
+document.querySelectorAll('[id^="btn-hero-register"]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (Balance.isLoggedIn()) {
+      document.querySelector('[data-page="home"]')?.click();
+    } else {
+      UI.openModal('modal-register');
+    }
+  });
+});
+
+// Update sport filter data-page links in footer
+document.querySelectorAll('footer [data-page]').forEach(link => {
+  link.addEventListener('click', () => {
+    const page = link.dataset.page;
+    if (page) UI.showPage(page);
+  });
+});
+
+// Update history stats when page shown
+document.addEventListener('tribuna:user_logged_in', updateHistoryStats);
+document.addEventListener('tribuna:bet_placed', updateHistoryStats);
+document.addEventListener('tribuna:bet_settled', updateHistoryStats);
+
+function updateHistoryStats() {
+  const histBal = document.getElementById('history-balance');
+  if (histBal) histBal.textContent = `Bs ${Balance.getBalance().toFixed(2)}`;
+
+  const history = Betting.getBetHistory();
+  const totalBet = history.reduce((s, b) => s + b.stake, 0);
+  const pending = history.filter(b => b.status === 'pending').length;
+
+  const histTotal = document.getElementById('history-total-bet');
+  if (histTotal) histTotal.textContent = `Bs ${totalBet.toFixed(2)}`;
+  const histPending = document.getElementById('history-pending');
+  if (histPending) histPending.textContent = pending;
+}
+
+// Update admin stats
+document.addEventListener('tribuna:user_logged_in', () => {
+  if (Balance.isAdmin()) {
+    const userCount = document.getElementById('admin-user-count');
+    const matchCount = document.getElementById('admin-match-count');
+    if (userCount) userCount.textContent = Balance.getAllUsers().length;
+    if (matchCount) matchCount.textContent = API.getAllMatches().length;
+  }
+});
+
+// Update live count on page load
+document.addEventListener('tribuna:matches_loaded', (e) => {
+  const live = e.detail.filter(m => m.status === 'live');
+  const liveCount = document.getElementById('live-count');
+  if (liveCount) liveCount.textContent = live.length;
+  const statLive = document.getElementById('stat-live');
+  if (statLive) statLive.textContent = live.length;
+  const statMatches = document.getElementById('stat-matches');
+  if (statMatches) statMatches.textContent = e.detail.length;
+
+  // Populate sports page if active
+  const sportsPage = document.getElementById('page-sports');
+  if (sportsPage && sportsPage.classList.contains('active')) {
+    UI.renderMatches(e.detail, 'sports-matches-container');
+  }
+});
+
+// Loader fallback
+setTimeout(() => {
+  const img = document.querySelector('.loader-logo');
+  if (img && img.style.display === 'none') {
+    document.getElementById('loader-text-fallback').style.display = 'block';
+  }
+}, 500);
+</script>
+
+</body>
+</html>
